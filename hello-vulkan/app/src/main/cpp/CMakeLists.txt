@@ -20,6 +20,16 @@ project(HelloVulkan LANGUAGES CXX)
 include(AppLibrary)
 find_package(game-activity REQUIRED CONFIG)
 
+include(FetchContent)
+
+FetchContent_Declare(
+	glm
+	GIT_REPOSITORY	https://github.com/g-truc/glm.git
+	GIT_TAG 	0af55ccecd98d4e5a8d1fad7de25ba429d60e863 #refs/tags/1.0.1
+)
+
+FetchContent_MakeAvailable(glm)
+
 add_app_library(hellovkjni SHARED
     vk_main.cpp
 )
@@ -33,4 +43,5 @@ target_link_libraries(hellovkjni PUBLIC
     $<LINK_LIBRARY:WHOLE_ARCHIVE,game-activity::game-activity_static>
     android
     log
+    glm::glm
 )
