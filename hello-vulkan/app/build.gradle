@@ -21,6 +21,13 @@ plugins {
 
 android {
     namespace 'com.android.hellovk'
+/*
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+        }
+    }*/
 
     defaultConfig {
         applicationId 'com.android.hellovk'

@@ -17,6 +17,8 @@
 cmake_minimum_required(VERSION 4.2.0)
 project(HelloVulkan LANGUAGES CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 include(AppLibrary)
 find_package(game-activity REQUIRED CONFIG)
 
@@ -32,6 +34,7 @@ FetchContent_MakeAvailable(glm)
 
 add_app_library(hellovkjni SHARED
     vk_main.cpp
+    minicam.cpp
 )
 
 target_compile_definitions(hellovkjni PRIVATE
@@ -41,6 +44,7 @@ target_compile_definitions(hellovkjni PRIVATE
 target_link_libraries(hellovkjni PUBLIC
     vulkan
     $<LINK_LIBRARY:WHOLE_ARCHIVE,game-activity::game-activity_static>
+    game-activity::game-activity
     android
     log
     glm::glm

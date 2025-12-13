@@ -102,28 +102,67 @@ extern "C" bool VulkanMotionEventFilter(const GameActivityMotionEvent*) {
  * reported "handled" to OS. For details, refer to:
  * d.android.com/games/agdk/game-activity/get-started#handle-events
  */
-static void HandleInputEvents(struct android_app* app) {
-  auto inputBuf = android_app_swap_input_buffers(app);
-  if (inputBuf == nullptr) {
+static void HandleInputEvents(/*vkt::Camera* camera, */struct android_app* app) {
+  auto inputBuffer = android_app_swap_input_buffers(app);
+  if (inputBuffer == nullptr) {
     return;
   }
 
+  /*
+  if (inputBuffer->motionEventsCount) {
+    for (uint64_t i = 0; i < inputBuffer->motionEventsCount; ++i) {
+      GameActivityMotionEvent* motionEvent = &inputBuffer->motionEvents[i];
+
+      if (motionEvent->pointerCount > 0) {
+        const int action = motionEvent->action;
+        const int actionMasked = action & AMOTION_EVENT_ACTION_MASK;
+
+        uint32_t pointerIndex = GAMEACTIVITY_MAX_NUM_POINTERS_IN_MOTION_EVENT;
+        struct CookedEvent ev;
+        memset(&ev, 0, sizeof(ev));
+        ev.motionIsOnScreen = motionEvent->source == AINPUT_SOURCE_TOUCHSCREEN;
+        if (ev.motionIsOnScreen) {
+          ev.motionMinX = 0.0f;
+          ev.motionMaxX = SceneManager::GetInstance()->GetScreenWidth();
+          ev.motionMinY = 0.0f;
+          ev.motionMaxY = SceneManager::GetInstance()->GetScreenHeight();
+        }
+
+        switch (actionMasked) {
+          case AMOTION_EVENT_ACTION_MOVE: {
+            ev.type = COOKED_EVENT_TYPE_POINTER_MOVE;
+            for (uint32_t i = 0; i < motionEvent->pointerCount; ++i) {
+              auto pointer = motionEvent->pointers[i];
+              camera->processMouseMovement(pointer->rawX, pointer->rawY);
+              _cookEventForPointerIndex(motionEvent, callback, ev, i);
+            }
+            break;
+          }
+          default:
+            break;
+        }
+      }
+    }
+  }
+*/
   // For the minimum, apps need to process the exit event (for example,
   // listening to AKEYCODE_BACK). This sample has done that in the Kotlin side
   // and not processing other input events, we just reset the event counter
   // inside the android_input_buffer to keep app glue code in a working state.
-  android_app_clear_motion_events(inputBuf);
-  android_app_clear_motion_events(inputBuf);
+  android_app_clear_motion_events(inputBuffer);
+  android_app_clear_motion_events(inputBuffer);
 }
 
 /*
  * Entry point required by the Android Glue library.
- * This can also be achieved more verbosely by manually declaring JNI functions
- * and calling them from the Android application layer.
+ * This can also be achieved more verbosely by manually declaring JNI
+ * functions and calling them from the Android application layer.
  */
 void android_main(struct android_app* state) {
   VulkanEngine engine{};
   vkt::HelloVK vulkanBackend{};
+  vkt::MiniCam camera = vkt::MiniCam();
+  vulkanBackend.camera = &camera;
 
   engine.app = state;
   engine.app_backend = &vulkanBackend;
